@@ -29,6 +29,11 @@ import { generateCustomer } from './generator.js';
 // ─── Constants ───────────────────────────────────────────────────────────────
 
 const PORT             = process.env.PORT || 4002;
+const RAILWAY_HOST     = process.env.RAILWAY_PUBLIC_DOMAIN || null;
+const IS_PROD          = !!RAILWAY_HOST;
+const PUBLIC_HTTP      = IS_PROD ? `https://${RAILWAY_HOST}` : `http://localhost:${PORT}`;
+const PUBLIC_WS        = IS_PROD ? `wss://${RAILWAY_HOST}`  : `ws://localhost:${PORT}`;
+
 const EMIT_INTERVAL_MS = 2000;
 const CUSTOMER_CREATED = 'CUSTOMER_CREATED';
 const MAX_HISTORY      = 100;
@@ -172,9 +177,9 @@ await apollo.start();
 // ─── Boot ─────────────────────────────────────────────────────────────────────
 
 httpServer.listen(PORT, () => {
-  console.log(`\n🚀  GraphQL HTTP  → http://localhost:${PORT}/graphql`);
-  console.log(`📡  Subscriptions → ws://localhost:${PORT}/graphql`);
-  console.log(`🏠  Landing page  → http://localhost:${PORT}/\n`);
+  console.log(`\n🚀  GraphQL HTTP  → ${PUBLIC_HTTP}/graphql`);
+  console.log(`📡  Subscriptions → ${PUBLIC_WS}/graphql`);
+  console.log(`🏠  Landing page  → ${PUBLIC_HTTP}/\n`);
   setInterval(emitCustomer, EMIT_INTERVAL_MS);
   console.log(`⏱   Emitting a new Customer every ${EMIT_INTERVAL_MS / 1000}s …\n`);
 });
@@ -205,7 +210,7 @@ function landingPage() {
   <h2>Endpoints</h2>
   <ul>
     <li>GraphQL (HTTP) — <a href="/graphql">/graphql</a></li>
-    <li>Subscriptions (WebSocket) — <code>ws://localhost:${PORT}/graphql</code></li>
+    <li>Subscriptions (WebSocket) — <code>${PUBLIC_WS}/graphql</code></li>
   </ul>
 
   <h2>Schema</h2>
@@ -222,7 +227,7 @@ type Subscription { customerCreated: Customer! }</pre>
   <h2>Subscribe (graphql-ws)</h2>
   <pre>import { createClient } from 'graphql-ws';
 
-const client = createClient({ url: 'ws://localhost:${PORT}/graphql' });
+const client = createClient({ url: '${PUBLIC_WS}/graphql' });
 
 client.subscribe(
   { query: \`subscription { customerCreated { id name email } }\` },

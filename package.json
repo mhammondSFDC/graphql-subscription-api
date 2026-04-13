@@ -8,6 +8,9 @@
     "start": "node server.js",
     "dev": "node --watch server.js"
   },
+  "engines": {
+    "node": ">=20.0.0"
+  },
   "dependencies": {
     "@apollo/server": "^5.0.0",
     "@faker-js/faker": "^9.3.0",
